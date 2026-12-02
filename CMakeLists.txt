@@ -56,6 +56,12 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   target_link_libraries(datetime_diff_test PRIVATE datetime)
   add_test(NAME datetime_diff COMMAND datetime_diff_test 20000)
 
+  # Bytes 0x80-0xFF at every digit position are refused (the cctype classifiers
+  # take unsigned chars); meant for -fsanitize=undefined too.
+  add_executable(datetime_isdigit_test test/isdigit_test.cc)
+  target_link_libraries(datetime_isdigit_test PRIVATE datetime)
+  add_test(NAME datetime_isdigit COMMAND datetime_isdigit_test)
+
   # Exhaustive years 1..9999 and huge date-math terms against independent
   # references (brute-force day counter, days-from-civil in 128-bit).
   add_executable(datetime_datemath_test test/datemath_test.cc)

@@ -32,6 +32,9 @@
 #include "datetime_detail.h"                      // for the shared helpers
 
 
+// cctype takes an unsigned char value: a negative char is undefined behavior.
+static inline int isdig(char c) { return std::isdigit(static_cast<unsigned char>(c)); }
+
 // The fraction of a time or timedelta, the dot and then digits only: 1 to MAX_FRACTION_DIGITS
 // digits, like every other fraction.
 static bool parse_dotted_fsec(std::string_view dotted, double& out) {
@@ -277,28 +280,28 @@ Datetime::isTime(std::string_view _time) {
 	auto length = _time.length();
 	switch (length) {
 		case 5: // 00:00
-			return (std::isdigit(_time[0]) != 0) && (std::isdigit(_time[1]) != 0) && _time[2] == ':' &&
-				(std::isdigit(_time[3]) != 0) && (std::isdigit(_time[4]) != 0);
+			return (isdig(_time[0]) != 0) && (isdig(_time[1]) != 0) && _time[2] == ':' &&
+				(isdig(_time[3]) != 0) && (isdig(_time[4]) != 0);
 		case 8: // 00:00:00
-			return (std::isdigit(_time[0]) != 0) && (std::isdigit(_time[1]) != 0) && _time[2] == ':' &&
-				(std::isdigit(_time[3]) != 0) && (std::isdigit(_time[4]) != 0) && _time[5] == ':' &&
-				(std::isdigit(_time[6]) != 0) && (std::isdigit(_time[7]) != 0);
+			return (isdig(_time[0]) != 0) && (isdig(_time[1]) != 0) && _time[2] == ':' &&
+				(isdig(_time[3]) != 0) && (isdig(_time[4]) != 0) && _time[5] == ':' &&
+				(isdig(_time[6]) != 0) && (isdig(_time[7]) != 0);
 		default: //  00:00:00[+-]00:00  00:00:00.000...  00:00:00.000...[+-]00:00
-			if (length > 9 && (std::isdigit(_time[0]) != 0) && (std::isdigit(_time[1]) != 0) && _time[2] == ':' &&
-				(std::isdigit(_time[3]) != 0) && (std::isdigit(_time[4]) != 0) && _time[5] == ':' &&
-				(std::isdigit(_time[6]) != 0) && (std::isdigit(_time[7]) != 0)) {
+			if (length > 9 && (isdig(_time[0]) != 0) && (isdig(_time[1]) != 0) && _time[2] == ':' &&
+				(isdig(_time[3]) != 0) && (isdig(_time[4]) != 0) && _time[5] == ':' &&
+				(isdig(_time[6]) != 0) && (isdig(_time[7]) != 0)) {
 				switch (_time[8]) {
 					case '+':
 					case '-':
-						return length == 14 && (std::isdigit(_time[9]) != 0) && (std::isdigit(_time[10]) != 0) && _time[11] == ':' &&
-							(std::isdigit(_time[12]) != 0) && (std::isdigit(_time[13]) != 0);
+						return length == 14 && (isdig(_time[9]) != 0) && (isdig(_time[10]) != 0) && _time[11] == ':' &&
+							(isdig(_time[12]) != 0) && (isdig(_time[13]) != 0);
 					case '.':
 						for (size_t i = 9; i < length; ++i) {
 							const auto c = _time[i];
-							if (std::isdigit(c) == 0) {
-								return (c == '+' || c == '-') && length == (i + 6) && (std::isdigit(_time[i + 1]) != 0) &&
-									(std::isdigit(_time[i + 2]) != 0) && _time[i + 3] == ':' && (std::isdigit(_time[i + 4]) != 0) &&
-									(std::isdigit(_time[i + 5]) != 0);
+							if (isdig(c) == 0) {
+								return (c == '+' || c == '-') && length == (i + 6) && (isdig(_time[i + 1]) != 0) &&
+									(isdig(_time[i + 2]) != 0) && _time[i + 3] == ':' && (isdig(_time[i + 4]) != 0) &&
+									(isdig(_time[i + 5]) != 0);
 							}
 						}
 						return true;
@@ -486,19 +489,19 @@ Datetime::isTimedelta(std::string_view timedelta)
 	auto size = timedelta.size();
 	switch (size) {
 		case 6: // [+-]00:00
-			return (timedelta[0] == '+' || timedelta[0] == '-') && (std::isdigit(timedelta[1]) != 0) && (std::isdigit(timedelta[2]) != 0) &&
-				timedelta[3] == ':' && (std::isdigit(timedelta[4]) != 0) && (std::isdigit(timedelta[5]) != 0);
+			return (timedelta[0] == '+' || timedelta[0] == '-') && (isdig(timedelta[1]) != 0) && (isdig(timedelta[2]) != 0) &&
+				timedelta[3] == ':' && (isdig(timedelta[4]) != 0) && (isdig(timedelta[5]) != 0);
 		case 9: // [+-]00:00:00
-			return (timedelta[0] == '+' || timedelta[0] == '-') && (std::isdigit(timedelta[1]) != 0) && (std::isdigit(timedelta[2]) != 0) &&
-				timedelta[3] == ':' && (std::isdigit(timedelta[4]) != 0) && (std::isdigit(timedelta[5]) != 0) &&
-				timedelta[6] == ':' && (std::isdigit(timedelta[7]) != 0) && (std::isdigit(timedelta[8]) != 0);
+			return (timedelta[0] == '+' || timedelta[0] == '-') && (isdig(timedelta[1]) != 0) && (isdig(timedelta[2]) != 0) &&
+				timedelta[3] == ':' && (isdig(timedelta[4]) != 0) && (isdig(timedelta[5]) != 0) &&
+				timedelta[6] == ':' && (isdig(timedelta[7]) != 0) && (isdig(timedelta[8]) != 0);
 		default: // [+-]00:00:00  [+-]00:00:00.000...
-			if (size > 10 && (timedelta[0] == '+' || timedelta[0] == '-') && (std::isdigit(timedelta[1]) != 0) &&
-				(std::isdigit(timedelta[2]) != 0) && timedelta[3] == ':' && (std::isdigit(timedelta[4]) != 0) &&
-				(std::isdigit(timedelta[5]) != 0) && timedelta[6] == ':' && (std::isdigit(timedelta[7]) != 0) &&
-				(std::isdigit(timedelta[8]) != 0) && timedelta[9] == '.') {
+			if (size > 10 && (timedelta[0] == '+' || timedelta[0] == '-') && (isdig(timedelta[1]) != 0) &&
+				(isdig(timedelta[2]) != 0) && timedelta[3] == ':' && (isdig(timedelta[4]) != 0) &&
+				(isdig(timedelta[5]) != 0) && timedelta[6] == ':' && (isdig(timedelta[7]) != 0) &&
+				(isdig(timedelta[8]) != 0) && timedelta[9] == '.') {
 				for (size_t i = 10; i < size; ++i) {
-					if (std::isdigit(timedelta[i]) == 0) {
+					if (isdig(timedelta[i]) == 0) {
 						return false;
 					}
 				}

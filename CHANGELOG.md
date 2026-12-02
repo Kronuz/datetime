@@ -6,6 +6,14 @@ releases, so entries are dated.
 
 Upgrading a pin from before 2026-10-30: [the consumer upgrade note](https://github.com/Kronuz/cpp-libraries/blob/main/docs/UPGRADING-2026-10.md#datetime) lists what changes for callers, how to find affected inputs, the commits not to pin, and the speedup.
 
+## 2026-12-01
+
+### Fixed
+
+- `isTime` and `isTimedelta` passed a plain `char` to `std::isdigit`, undefined behavior for a byte
+  >= 0x80 where `char` is signed (x86_64, macOS arm64). They cast to `unsigned char`, and
+  `test/isdigit_test.cc` refuses every byte 0x80-0xFF at every digit position.
+
 ## 2026-11-01
 
 ### Fixed

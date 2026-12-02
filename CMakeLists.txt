@@ -62,6 +62,18 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   target_link_libraries(datetime_isdigit_test PRIVATE datetime)
   add_test(NAME datetime_isdigit COMMAND datetime_isdigit_test)
 
+  # The same test against the library sources built with a poisoned cctype
+  # (test/poison_cctype.h): isdigit/isspace abort on a value outside 0..255, so
+  # removing a cast fails here on any libc. The frozen oracle (test/old) is not
+  # part of it.
+  add_executable(datetime_isdigit_poison_test test/isdigit_test.cc
+    datetime.cc datetime_math.cc datetime_calendar.cc datetime_format.cc datetime_time.cc)
+  target_compile_options(datetime_isdigit_poison_test PRIVATE -include "${CMAKE_CURRENT_SOURCE_DIR}/test/poison_cctype.h")
+  target_include_directories(datetime_isdigit_poison_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_compile_features(datetime_isdigit_poison_test PRIVATE cxx_std_20)
+  target_link_libraries(datetime_isdigit_poison_test PRIVATE strict_stox::strict_stox)
+  add_test(NAME datetime_isdigit_poison COMMAND datetime_isdigit_poison_test)
+
   # Exhaustive years 1..9999 and huge date-math terms against independent
   # references (brute-force day counter, days-from-civil in 128-bit).
   add_executable(datetime_datemath_test test/datemath_test.cc)

@@ -27,7 +27,7 @@
 #include <algorithm>                              // for std::min
 #include <climits>                                // for INT_MIN, INT_MAX
 #include <cstdint>                                // for std::int64_t
-#include <cctype>                                 // for std::isdigit
+#include <cctype>                                 // for std::isspace
 #include <format>                                 // for std::format
 #include <string>                                 // for std::string
 #include <string_view>                            // for std::string_view

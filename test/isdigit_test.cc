@@ -53,7 +53,8 @@ int main() {
 	}
 
 	for (const char* t : {"2021-03-04", "2021-03-04T12:34:56", "2021-03-04 12:34:56.789", "2021-03-04T12:34:56.789+07:08", "2021-03-04||+1d", "2021-03-04||+12d"}) {
-		if (Iso8601Parser(std::string_view(t)) != Format::VALID && std::string_view(t).find("||") == std::string_view::npos) {
+		const bool math = std::string_view(t).find("||") != std::string_view::npos;
+		if (math ? throws([&] { DatetimeParser(std::string_view(t)); }) : Iso8601Parser(std::string_view(t)) != Format::VALID) {
 			std::fprintf(stderr, "base %s not valid\n", t); return 1;
 		}
 		each_digit_byte(t, [&](const std::string& base, size_t pos, unsigned b, const std::string& s) {

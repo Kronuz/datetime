@@ -217,8 +217,16 @@ static std::vector<std::string> make_inputs(std::mt19937_64& rng, int kind, std:
 			case 1: std::snprintf(b, sizeof b, "%04d-%02d-%02dT%02d:%02d:%02d", y, m, d, h, mi, s); break;
 			case 2: std::snprintf(b, sizeof b, "%04d-%02d-%02dT%02d:%02d:%02dZ", y, m, d, h, mi, s); break;
 			case 3: std::snprintf(b, sizeof b, "%04d-%02d-%02dT%02d:%02d:%02d.%06dZ", y, m, d, h, mi, s, Ms(rng)); break;
-			case 4: std::snprintf(b, sizeof b, "%04d-%02d-%02dT%02d:%02d:%02d%c%02d:%02d", y, m, d, h, mi, s, i & 1 ? '+' : '-', Z(rng), Mi(rng)); break;
-			case 5: std::snprintf(b, sizeof b, "%04d-%02d-%02dT%02d:%02d:%02d.%06d+%02d:%02d", y, m, d, h, mi, s, Ms(rng), Z(rng), Mi(rng)); break;
+			case 4: {
+				const int zh = Z(rng), zm = Mi(rng);
+				std::snprintf(b, sizeof b, "%04d-%02d-%02dT%02d:%02d:%02d%c%02d:%02d", y, m, d, h, mi, s, i & 1 ? '+' : '-', zh, zm);
+				break;
+			}
+			case 5: {
+				const int us = Ms(rng), zh = Z(rng), zm = Mi(rng);
+				std::snprintf(b, sizeof b, "%04d-%02d-%02dT%02d:%02d:%02d.%06d+%02d:%02d", y, m, d, h, mi, s, us, zh, zm);
+				break;
+			}
 			default: std::snprintf(b, sizeof b, "%04d/%02d/%02d %02d:%02d:%02d", y, m, d, h, mi, s); break;  // the loose form
 		}
 		v.push_back(b);
@@ -298,7 +306,10 @@ int main(int argc, char** argv) {
 	{
 		std::vector<tm_t> tms(N);
 		std::uniform_int_distribution<int> Y(1971, 2099), M(1, 12), D(1, 28), H(0, 23), Mi(0, 59);
-		for (auto& t : tms) t = tm_t(Y(rng), M(rng), D(rng), H(rng), Mi(rng), Mi(rng));
+		for (auto& t : tms) {
+			const int y = Y(rng), m = M(rng), d = D(rng), h = H(rng), mi = Mi(rng), s = Mi(rng);
+			t = tm_t(y, m, d, h, mi, s);
+		}
 		std::vector<double> lib(N), civil_secs(N);
 		auto f1 = [&] {
 			for (std::size_t i = 0; i < N; ++i) lib[i] = timestamp(tms[i]);
@@ -354,7 +365,11 @@ int main(int argc, char** argv) {
 	{
 		std::vector<tm_t> tms(N);
 		std::uniform_int_distribution<int> Y(1971, 2099), M(1, 12), D(1, 28), H(0, 23), Mi(0, 59), Ms(0, 999999);
-		for (std::size_t i = 0; i < N; ++i) tms[i] = tm_t(Y(rng), M(rng), D(rng), H(rng), Mi(rng), Mi(rng), (i % 2) ? Ms(rng) / 1e6 : 0.0, true);
+		for (std::size_t i = 0; i < N; ++i) {
+			const int y = Y(rng), m = M(rng), d = D(rng), h = H(rng), mi = Mi(rng), s = Mi(rng);
+			const double fraction = (i % 2) ? Ms(rng) / 1e6 : 0.0;
+			tms[i] = tm_t(y, m, d, h, mi, s, fraction, true);
+		}
 		std::vector<std::string> r1(N), r2(N);
 		auto f1 = [&] {
 			for (std::size_t i = 0; i < N; ++i) r1[i] = iso8601(tms[i]);
